@@ -1,4 +1,4 @@
-# vue3-project-EC项目
+vue3-project-EC项目
 
 ## 1. 项目起步
 
@@ -70,32 +70,85 @@ styles/element/index.scss
 **自动导入配置**
 
 1. 配置element Plus采用sass样式色系统
+
 2. 自动导入定制化样式文件进行样式覆盖
 
-## Customize configuration
+   ```scss
+    plugins: [
+       vue(),
+       Components({
+       resolvers: [
+       // 配置element Plus采用sass样式色系统
+       ElementPlusResolver({ importStyle: "sass"}),
+       ],
+       }),
+   css: {
+       preprocessorOptions: {
+         scss: {
+         // 自动导入定制化样式文件进行样式覆盖
+           additionalData: `@use "@/styles/element/index.scss" as *;`,
+         },
+       },
+     },
+   ```
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+### 1.3 axios基础配置
 
-## Project Setup
+**安装axios**
 
-```sh
-npm install
+```shell
+npm i axios
 ```
 
-### Compile and Hot-Reload for Development
+**在 utils文件夹下新建http.js**
 
-```sh
-npm run dev
+1. 导入axios
+2. 创建一个实例
+3. 添加两个拦截器
+4. export 实例
+
+```js
+// axios基础封装
+import axios from "axios";
+
+const httpInstance = axios.create({
+  baseURL: 'http://pcapi-xiaotuxian-front-devtest.itheima.net',
+  timeout: 5000
+})
+
+// 添加请求拦截器
+instance.interceptors.request.use(config => {
+    return config;
+  }, e => Promise.reject(e));
+
+// 添加响应拦截器
+instance.interceptors.response.use(res => res.data,
+ e => {
+    return Promise.reject(e);
+  });
+
+export default httpInstance
 ```
 
-### Compile and Minify for Production
+**在 apis 文件夹下新建testAPI.js**
 
-```sh
-npm run build
+```js
+import httpInstance from "@/utils/http";
+
+export function getCategory() {
+  return httpInstance({
+    url: 'home/category/head'
+  })
+}
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+**在 main.js 里面添加测试接口函数**
 
-```sh
-npm run lint
+```js
+// 测试接口函数
+import { getCategory } from './apis/testAPI'
+getCategory().then(res => {
+  console.log(res)
+})
 ```
+
