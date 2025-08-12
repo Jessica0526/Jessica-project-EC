@@ -152,3 +152,101 @@ getCategory().then(res => {
 })
 ```
 
+### 1.4 项目整体路由设计
+
+**设计一级路由（首页和登录页）**
+
+在 eslint.config.js 添加配置
+
+```js
+{
+    rules: {
+      'vue/multi-word-component-names': 'off'
+    }
+  }
+```
+
+在 router/index.js 里面配置 path 和 component 对应关系
+
+```js
+// createRouter创建 router实例对象
+//  createWebHistory创建history模式的路由
+import { createRouter, createWebHistory } from 'vue-router'
+import Login from '@/views/Login/index.vue'
+import Layout from '@/views/Layout/index.vue'
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  // path和component对应关系的位置
+  routes: [
+    {
+      path:'/',
+      component: Layout
+    },
+    {
+      path: '/login',
+      component: Login
+    }
+  ],
+})
+
+export default router
+```
+
+在 APP.vue 里面添加路由出口
+
+```vue
+<template>
+  <!-- 一级路由出口组件 -->
+   <RouterView />
+</template>
+
+```
+
+**设计二级路由（在一级路由内部进行切换）**
+
+```js
+routes: [
+    {
+      path: '/',
+      component: Layout,
+      children: [
+        {
+          path: '',  // 可以使得在首页也一起显示home页内容（默认二级路由）
+          component: Home
+        },
+        {
+          path: 'category',
+          component: Category
+        },
+      ]
+    },
+```
+
+并且在 Layout/index.vue 里面添加二级路由出口
+
+```vue
+<template>
+  <div> 我是首页
+  <!-- 二级路由出口 -->
+   <RouterView />
+   </div>
+</template>
+
+```
+
+### 1.5 静态资源引入
+
+1. 图片资源：把 images 文件放在 assets 目录下
+
+2. 样式资源： 把 common.css 文件放到 styles 目录下
+
+3. 在main.js 里面引入
+
+   ```js
+   // 引入初始化样式文件
+
+   import '@/styles/common.css'
+   ```
+
+   ​
