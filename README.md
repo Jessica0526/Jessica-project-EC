@@ -249,4 +249,4 @@ routes: [
    import '@/styles/common.css'
    ```
 
-   ​
+### 1.6 scss文件的自动导入
