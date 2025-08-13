@@ -249,6 +249,10 @@ routes: [
    import '@/styles/common.css'
    ```
 
+
+
+
+
 ### 1.6 scss文件的自动导入
 
 1. 新增一个  styles/var.css 文件，存入色值的变量
@@ -272,10 +276,80 @@ routes: [
 
    ​
 
-   ## 2. Layout部分
 
-   在 views/Layout/components下创建
 
-   1. Nav区域
-   2. Header区域
-   3. Footer区域
+
+
+## 2. Layout部分
+
+在 views/Layout/components下创建
+
+1. Nav区域
+2. Header区域
+3. Footer区域
+
+
+
+### 2.1 阿里巴巴图标引用
+
+1. 拷贝项目下面生成的fontclass代码：、
+
+加入 index.html 文件 head 标签里
+
+```
+<link rel="stylesheet" href="//at.alicdn.com/t/font_2143783_iq6z4ey5vu.css">
+```
+
+2. 挑选相应图标并获取类名，应用于页面：
+
+```
+<i class="iconfont icon-xxx"></i>
+```
+
+
+
+### 2.2 Layout一级导航渲染
+
+在 api/layout.js 里面，定义一个 API 请求函数 `getCategoryAPI()`，用于向 `/home/category/head` 发送 **GET 请求**。
+
+```js
+import httpInstance from "@/utils/http";
+
+export function getCategoryAPI()
+{
+  return httpInstance({
+    url:'/home/category/head'
+  })
+}
+```
+
+在 layoutHeader.vue 里面 
+
+```vue
+<script setup>
+
+import {getCategoryAPI} from '@/apis/layout'
+
+import { onMounted } from 'vue';
+
+// 定义异步函数，调用 API
+
+const getCategory = async() => {
+
+  const res = await getCategoryAPI()
+
+  console.log(res);
+
+}
+
+// 在组件挂载时自动调用 getCategory
+
+onMounted(() => {
+
+  getCategory()
+
+})
+
+</script>
+```
+
