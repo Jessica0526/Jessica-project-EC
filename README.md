@@ -327,29 +327,67 @@ export function getCategoryAPI()
 
 ```vue
 <script setup>
-
 import {getCategoryAPI} from '@/apis/layout'
-
 import { onMounted } from 'vue';
 
 // 定义异步函数，调用 API
-
 const getCategory = async() => {
-
   const res = await getCategoryAPI()
-
   console.log(res);
-
 }
 
 // 在组件挂载时自动调用 getCategory
-
 onMounted(() => {
-
   getCategory()
-
 })
 
 </script>
+```
+
+**请求测试没问题，接下来准备导航渲染**
+
+准备响应式数据
+
+```js
+const categoryList = ref([])
+// 定义异步函数，调用 API
+const getCategory = async() => {
+  const res = await getCategoryAPI()
+  console.log(res);
+  categoryList.value = res.result
+}
+```
+
+用v-for遍历
+
+```html
+<li class="home" v-for="item in categoryList" :key="item.id">
+	<RouterLink to="/">{{item.name}}</RouterLink>
+</li>
+```
+
+
+
+### 2.3 Layout吸顶导航
+
+1. views/Layout/component/Layoutfixed.vue 准备吸顶导航组件。
+2. 在 Layout/index.vue 中引入 <Layoutfixed />
+3. 下载vueuse
+
+```shell
+npm i @vueuse/core
+```
+
+**usescroll获取滚动距离**
+
+![75510137085](C:\Users\PC\AppData\Local\Temp\1755101370852.png)
+
+在代码中实现
+
+```js
+import { useScroll } from '@vueuse/core'
+const {y} = useScroll(window)
+// 动态类实现，当滚动距离>78显示  
+<div class="app-header-sticky " :class="{show: y>78}">
 ```
 
