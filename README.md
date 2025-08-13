@@ -391,3 +391,61 @@ const {y} = useScroll(window)
 <div class="app-header-sticky " :class="{show: y>78}">
 ```
 
+**因为 layoutfixed 组件和 layoutheader 列表完全一致，发送两次网络请求存在浪费，所以进行pinia优化重复请求**
+
+让pinia统一管控数据，再将数据下放到需要用到这个数据的组件
+
+为了避免重复请求，采取以下：在子组件的公共父组件里（Layout/index.vue）触发action
+
+1. 在 stores/category.js 里面写 state 和 action
+
+```js
+import { ref } from 'vue'
+import { defineStore } from 'pinia'
+import { getCategoryAPI } from '@/apis/layout'
+export const useCategoryStore = defineStore('category', () => {
+  // 导航列表逻辑
+  // state 导航列表数据
+  const categoryList = ref([])
+
+  // action获取导航数据的方法
+  const getCategory = async () => {
+    const res = await getCategoryAPI()
+    console.log(res);
+    categoryList.value = res.result
+  }
+
+  return {
+    categoryList,
+    getCategory
+  }
+})
+
+```
+
+2. 在 layout/index.vue 里面触发获取导航列表的 action
+
+```js
+// 触发获取导航列表的 action
+import { useCategoryStore } from '@/stores/category'
+import { onMounted } from 'vue'
+const categoryStore = useCategoryStore()
+onMounted(() => categoryStore.getCategory())
+```
+
+3. 在layoutHeader.vue 和 layoutfixed.vue 里面使用
+
+```js
+<script setup>
+// 使用pinia里面的数据
+import { useCategoryStore } from '@/stores/category';
+const categoryStore = useCategoryStore()
+</script>
+```
+
+```html
+<li class="home" v-for="item in categoryStore.categoryList" :key="item.id">
+     <RouterLink to="/">{{item.name}}</RouterLink>
+</li>
+```
+
