@@ -250,3 +250,32 @@ routes: [
    ```
 
 ### 1.6 scss文件的自动导入
+
+1. 新增一个  styles/var.css 文件，存入色值的变量
+
+2. 通过 vite.config.js 配置自动导入文件
+
+   ```scss
+   css: {
+       preprocessorOptions: {
+         scss: {
+           // 自动导入定制化样式文件进行样式覆盖
+           additionalData: `
+             @use "@/styles/element/index.scss" as *;
+             // 添加以下
+             @use "@/styles/var.scss" as *;
+           `,
+         },
+       },
+     },
+   ```
+
+   ​
+
+   ## 2. Layout部分
+
+   在 views/Layout/components下创建
+
+   1. Nav区域
+   2. Header区域
+   3. Footer区域
