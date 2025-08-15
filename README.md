@@ -602,7 +602,9 @@ onMounted(() => getNewList())
 
 ```js
 export const getHotAPI = () => {
-  return httpInstance('home/hot', 'get', {})
+  return httpInstance({
+      url: 'home/hot'
+  })
 }
 ```
 
@@ -610,30 +612,81 @@ export const getHotAPI = () => {
 
 ```vue
 <script setup>
-import HomePanel from './HomePanel.vue';
-import { findNewAPI } from '@/apis/home';
-import { onMounted, ref } from 'vue';
-const NewList = ref([])
-const getNewList = async()=> {
-  const res = await findNewAPI()
-  NewList.value = res.result
+import HomePanel from './HomePanel.vue'
+import { getHotAPI } from '@/apis/home'
+import { onMounted, ref } from 'vue'
+const hotList = ref([])
+const getHotList = async () => {
+  const res = await getHotAPI()
+  hotList.value = res.result
+  console.log(hotList.value);
 }
-
-onMounted(() => getNewList())
+onMounted(() => getHotList())
 </script>
 
 <template>
-  <HomePanel title="新鲜好物" sub-tiltle="新鲜出炉 品质靠谱">
-    <ul class="goods-list">
-        <li v-for="item in NewList" :key="item.id">
+  <HomePanel title="人气推荐" sub-title="人气爆款 不容错过">
+      <ul class="goods-list">
+        <li v-for="item in hotList" :key="item.id">
           <RouterLink to="/">
-            <img :src="item.picture" alt="" />
-            <p class="name">{{ item.name }}</p>
-            <p class="price">&yen;{{ item.price }}</p>
+            <img :src="item.picture" alt="">
+            <p class="name">{{ item.title }}</p>
+            <p class="desc">{{ item.alt }}</p>
           </RouterLink>
         </li>
-    </ul>
+      </ul>
   </HomePanel>
 </template>
 ```
 
+
+
+### 3.4 图片懒加载
+
+指令用法：
+
+```html
+<img v-img-lazy = "item.picture">
+```
+
+1. 在 directives/index.js 里面实现逻辑
+
+```js
+// 定义懒加载插件
+import { useIntersectionObserver } from '@vueuse/core'
+
+export const lazyPlugin = {
+  install (app) {
+    // 懒加载指令逻辑
+    app.directive('img-lazy', {
+      mounted (el, binding) {
+        // el: 指令绑定的那个元素 img
+        // binding: binding.value  指令等于号后面绑定的表达式的值  图片url
+        console.log(el, binding.value)
+        const { stop } = useIntersectionObserver(
+          el,
+          ([{ isIntersecting }]) => {
+            console.log(isIntersecting)
+            if (isIntersecting) {
+              // 进入视口区域
+              el.src = binding.value
+              stop()
+            }
+          },
+        )
+      }
+    })
+  }
+}
+```
+
+2. 在 main.js 里面引入懒加载指定插件和注册
+
+   ```js
+   // 引入懒加载指令插件和注册
+   import { lazyPlugin } from './directives'
+
+   app.use(lazyPlugin)
+   ```
+
+   ​
