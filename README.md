@@ -472,3 +472,39 @@ const categoryStore = useCategoryStore()
 ### 3.1 home-category 分类实现
 
 Home/component/HomeCategory.vue 实现
+
+
+
+### 3.2 轮播图实现
+
+Home/component/HomeBanneer.vue 实现静态
+
+在 api 下面创建 Home.js 封装接口
+
+```js
+import httpInstance from "@/utils/http";
+
+export function getBannnerAPI() {
+  return httpInstance({
+    url: '/home/banner'
+  })
+}
+```
+
+去组件里渲染数据
+
+```j&#39;s
+<script setup>
+import {getBannerAPI} from '@/apis/home'
+import { onMounted, ref } from 'vue';
+
+const bannerList = ref([])
+
+const getBanner = async()=> {
+  const res = await getBannerAPI()
+  bannerList.value = res.result
+}
+onMounted(()=> getBanner())
+</script>
+```
+
