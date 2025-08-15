@@ -551,6 +551,8 @@ onMounted(()=> getBanner())
 
    在 Home/component/HomeNews.vue 和 HomeHot.vue 中写
 
+#### 3.3.1 新鲜好物
+
 **封装接口 api/home.js**
 
 ```js
@@ -558,6 +560,49 @@ export function findNewAPI() {
   return httpInstance({
     url: '/home/new'
   })
+}
+```
+
+**在 Home/component/HomeNews.vue 编写内容**
+
+```vue
+<script setup>
+import HomePanel from './HomePanel.vue';
+import { findNewAPI } from '@/apis/home';
+import { onMounted, ref } from 'vue';
+const NewList = ref([])
+const getNewList = async()=> {
+  const res = await findNewAPI()
+  NewList.value = res.result
+}
+
+onMounted(() => getNewList())
+</script>
+
+<template>
+  <HomePanel title="新鲜好物" sub-tiltle="新鲜出炉 品质靠谱">
+    <ul class="goods-list">
+        <li v-for="item in NewList" :key="item.id">
+          <RouterLink to="/">
+            <img :src="item.picture" alt="" />
+            <p class="name">{{ item.name }}</p>
+            <p class="price">&yen;{{ item.price }}</p>
+          </RouterLink>
+        </li>
+    </ul>
+  </HomePanel>
+</template>
+```
+
+
+
+#### 3.3.2 人气推荐
+
+封装接口 api/home.js**
+
+```js
+export const getHotAPI = () => {
+  return httpInstance('home/hot', 'get', {})
 }
 ```
 
