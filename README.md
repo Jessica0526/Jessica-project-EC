@@ -391,7 +391,11 @@ const {y} = useScroll(window)
 <div class="app-header-sticky " :class="{show: y>78}">
 ```
 
-**因为 layoutfixed 组件和 layoutheader 列表完全一致，发送两次网络请求存在浪费，所以进行pinia优化重复请求**
+
+
+#### pinia优化导航数据
+
+因为 layoutfixed 组件和 layoutheader 列表完全一致，发送两次网络请求存在浪费，所以进行pinia优化重复请求**
 
 让pinia统一管控数据，再将数据下放到需要用到这个数据的组件
 
@@ -449,3 +453,22 @@ const categoryStore = useCategoryStore()
 </li>
 ```
 
+
+
+
+
+## 3. Home模块
+
+按照结构新增五个组件，准备最简单的模版，分别在Home模块的入口组件中引入
+
+- HomeCategory
+- HomeBanner
+- HomeNew
+- HomeHot
+- HomeProduct
+
+
+
+### 3.1 home-category 分类实现
+
+Home/component/HomeCategory.vue 实现
