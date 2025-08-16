@@ -760,3 +760,20 @@ defineProps({
 </style>
 ```
 
+
+
+
+
+## 4. 一级分类
+
+### 4.1 路由配置
+
+router / index.js
+
+```js
+{
+      path: '/category/:id',
+      component: Category
+ },
+```
+
