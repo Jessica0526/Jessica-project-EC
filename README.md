@@ -777,3 +777,67 @@ router / index.js
  },
 ```
 
+Layout / component / LayoutHeader.vue 
+
+```html
+<RouterLink :to="`/category/${item.id}`">{{item.name}}</RouterLink>
+```
+
+
+
+### 4.2 面包屑导航渲染
+
+apis / category.js 封装接口
+
+```js
+import request from '@/utils/http'
+export function getCategoryAPI(id){
+  return request({
+    url:'/category',
+    params: {
+      id
+    }
+  })
+}
+```
+
+ 在 views / category / index.js 里面
+
+**用 route 获取路由参数**
+
+```js
+<script setup>
+import { getCategoryAPI } from '@/apis/layout';
+import { onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
+
+const CategoryData = ref ({})
+const route = useRoute()
+const getCategory = async()=> {
+  const res = await getCategoryAPI(route.params.id)
+  CategoryData.value = res.result
+}
+onMounted(()=> getCategory())
+</script>
+```
+
+
+
+### 4.3 一级分类轮播图
+
+和首页的轮播图一样（只有接口参数不同），改造之前的接口
+
+```js
+export function getBannerAPI(params = {}) {
+  // 默认为1 商品为2
+  const {distributionSite = '1'} = params
+  return httpInstance({
+    url: '/home/banner',
+    params:{
+      distributionSite
+    }
+  })
+}
+```
+
+其他cv首页轮播图逻辑
