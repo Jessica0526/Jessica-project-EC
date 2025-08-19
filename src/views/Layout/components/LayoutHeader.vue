@@ -2,7 +2,6 @@
 // 使用pinia里面的数据
 import { useCategoryStore } from '@/stores/category';
 const categoryStore = useCategoryStore()
-
 </script>
 
 <template>
@@ -13,7 +12,7 @@ const categoryStore = useCategoryStore()
       </h1>
       <ul class="app-header-nav">
         <li class="home" v-for="item in categoryStore.categoryList" :key="item.id">
-          <RouterLink :to="`/category/${item.id}`">{{item.name}}</RouterLink>
+          <RouterLink active-class="active" :to="`/category/${item.id}`">{{item.name}}</RouterLink>
         </li>
 
       </ul>

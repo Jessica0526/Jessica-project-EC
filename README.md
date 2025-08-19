@@ -841,3 +841,53 @@ export function getBannerAPI(params = {}) {
 ```
 
 其他cv首页轮播图逻辑
+
+
+
+### 4.4 激活状态控制
+
+![75535927357](C:\Users\PC\AppData\Local\Temp\1755359273577.png)
+
+如上图，给 “美食” 添加激活状态，
+
+```html
+<RouterLink active-class="active" :to="`/category/${item.id}`">{{item.name}}</RouterLink>
+```
+
+
+
+### 4.5 分类列表渲染
+
+在Category / index.vue 里面添加轮播图模块
+
+**解决路由缓存问题：**
+
+1. 方法一：加key
+
+```html
+
+<!-- 添加key 破坏复用机制 强制销毁重建 -->
+
+  <RouterView :key="$route.fullPath"/>
+```
+
+2. 方法二：用 onBeforeRouteUpdate
+
+```js
+import { onBeforeRouteUpdate } from 'vue-router';
+// 获取数据
+const CategoryData = ref ({})
+const route = useRoute()
+const getCategory = async(id = route.params.id)=> {
+  const res = await getCategoryAPI(id)
+  CategoryData.value = res.result
+}
+onMounted(() => getCategory())
+
+// 目标：路由参数变化的时候，可以把分类数据接口重新发送
+onBeforeRouteUpdate((to)=> {
+  // 使用最新的路由参数请求最新的分类数据
+  getCategory(to.params.id)
+})
+```
+
