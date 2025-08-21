@@ -891,3 +891,92 @@ onBeforeRouteUpdate((to)=> {
 })
 ```
 
+
+
+### 4.6 逻辑函数拆分业务
+
+在 category / composable 下面封装业务
+
+```js
+// 封装Banner轮播图的业务代码
+
+import { ref, onMounted } from "vue";
+import { getBannerAPI } from "@/apis/home";
+
+export function useBanner() {
+  const BannerList = ref([])
+
+  const getbanner = async () => {
+    const res = await getBannerAPI({
+      distributionSite: '2'
+    })
+    console.log(res);
+
+    BannerList.value = res.result
+  }
+
+  onMounted(() => getbanner());
+
+  return {
+    BannerList
+  }
+}
+
+```
+
+然后在 index.vue 中引入
+
+```js
+import { useBanner } from './composables/usebanner';
+
+const {BannerList} = useBanner()
+```
+
+
+
+## 5. 二级分类
+
+### 5.1 整体路由配置
+
+在 views / SubCategory / index.vue 配置二级 index 页面
+
+然后在 router / index.js 中配置路由
+
+
+
+### 5.2 二级面包屑导航
+
+1. 准备接口
+
+在 api / catergory.js 中准备接口
+
+```js
+export const getCategoryFilterAPI = (id) => {
+  return request({
+    url:'/category/sub/filter',
+    params:{
+      id
+    }
+  })
+}
+```
+
+2. 获取面包屑导航数据
+
+```js
+<script setup>
+import{getCategoryFilterAPI} from '@/apis/category'
+import { onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
+
+const categoryData = ref([])
+const route = useRoute()
+
+const getCategoryData = async()=> {
+  const res = await getCategoryFilterAPI(route.params.id)
+  categoryData.value = res.result
+}
+onMounted(() => getCategoryData())
+</script>
+```
+
