@@ -1111,3 +1111,48 @@ const router = createRouter({
 })
 ```
 
+
+
+## 6. 详细页
+
+### 6.1 整体路由配置
+
+1. 在 views / Detail / index.vue 中写静态模板
+2. 在 router / index.js 中写路由配置
+
+### 6.2 基础数据渲染
+
+1. 在 api / detail.js 里面封装接口
+
+```js
+import request from '@/utils/http'
+
+export const getDetail = (id) => {
+  return request({
+    url: '/goods',
+    params: {
+      id
+    }
+  })
+}
+```
+
+2. 调用获取数据
+
+```js
+<script setup>
+import { getDetail } from '@/apis/detail';
+import { onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
+
+const goods = ref([])
+const route = useRoute()
+const getGoods = async() => {
+  const res = await getDetail(route.params.id)
+  goods.value = res.result
+}
+onMounted(() => getGoods())
+</script>
+```
+
+3. 渲染模板
