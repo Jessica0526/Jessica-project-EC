@@ -980,3 +980,134 @@ onMounted(() => getCategoryData())
 </script>
 ```
 
+
+
+### 5.3 二级商品渲染
+
+#### 1. 定义接口，渲染列表
+
+在 api / category.js 里面添加接口
+
+```js
+export const getSubCategoryAPI = (data) => {
+  return request({
+    url: '/category/goods/temporary',
+    method: 'POST',
+    data
+  })
+}
+```
+
+在 index.vue 获取基础列表渲染
+
+```js
+// 获取基础列表数据渲染
+const goodList = ref([])
+const reqData = ref({
+  categoryId:route.params.id,
+  page:1,
+  pageSize:20,
+  sortField:'publishTime'
+})
+const getGoodList = async()=>{
+  const res = await getSubCategoryAPI(reqData.value)
+  console.log(res);
+  goodList.value = res.result.items
+}
+onMounted(()=>getGoodList())
+```
+
+
+
+#### 2. 筛选功能实现
+
+激活的 activeName 发生变化的时候，触发事件
+
+```js
+// tab切换回调
+const tabChange = ()=>{
+  // 使用最新字段发送网络请求
+  reqData.value.page = 1
+  getGoodList()
+}
+```
+
+**v-model = “activeName” 双向绑定**
+
+激活哪项时，激活那项的 name 会自动放到 v-model 后面的属性上去
+
+```html
+<div class="sub-container">
+     <el-tabs v-model="reqData.sortField" @tab-change = 'tabChange'>
+     <el-tab-pane label="最新商品" name="publishTime"></el-tab-pane>
+     <el-tab-pane label="最高人气" name="orderNum"></el-tab-pane>
+     <el-tab-pane label="评论最多" name="evaluateNum"></el-tab-pane>
+</el-tabs>
+```
+
+
+
+#### 3. 无限加载功能
+
+​	利用 elementPlus 的 **v-infinite-scroll** 指令监听是否满足触底条件，满足加载条件时让页数加1获取下一页数据，做新老数据拼接渲染
+
+```js
+const load = async() =>{
+  // 获取下一页数据、
+  reqData.value.page ++
+  const res = await getSubCategoryAPI(reqData.value)
+  // 拼接数组
+  goodList.value = [...goodList.value,...res.result.items]
+  // 加载完毕 停止监听
+  if (res.result.items.length === 0){
+    disabled.value = true
+  }
+}
+
+<div class="body" v-infinite-scroll="load" :Infinite-scroll-disabled="disabled">
+```
+
+
+
+### 5.4 定制路由滚动行为
+
+在 route / index.js 里面定制路由滚动行为
+
+```js
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  // path和component对应关系的位置
+  routes: [
+    {
+      path: '/',
+      component: Layout,
+      children: [
+        {
+          path: '',
+          component: Home
+        },
+        {
+          path: '/category/:id',
+          component: Category
+        },
+        {
+          path: '/category/sub/:id',
+          component: SubCategory
+        },
+      ]
+    },
+    {
+      path: '/login',
+      component: Login
+    }
+  ],
+
+  // 路由滚动行为的定制
+  scrollBehavior() {
+    return {
+      top: 0
+    }
+  }
+})
+```
+

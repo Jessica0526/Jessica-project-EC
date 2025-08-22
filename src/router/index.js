@@ -33,6 +33,13 @@ const router = createRouter({
       component: Login
     }
   ],
+
+  // 路由滚动行为的定制
+  scrollBehavior() {
+    return {
+      top: 0
+    }
+  }
 })
 
 export default router
