@@ -1177,3 +1177,52 @@ onMounted(() => getGoods())
  <div class="container" v-if="goods.details">
 ```
 
+
+
+### 6.4 两个热榜区的封装
+
+#### 6.4.1 基础组件封装
+
+1. 在 views / detail / component / DetailHot.vue 中写静态模板
+2. 在 api / detail.js 里面写接口
+3. 在 DetailHot.vue 中 调用接口 渲染模板
+
+```js
+// 调用接口渲染模板
+const hotList = ref([])
+const route = useRoute()
+const  getHotList = async()=> {
+  const res = await fetchHotGoodsAPI({
+    id:route.params.id,
+    type: 1
+  })
+  hotList.value = res.result
+}
+onMounted(() => getHotList())
+</script>
+```
+
+####  6.4.2 适配不同title和数据列表
+
+1. 定义 props 参数
+
+在  DetailHot.vue 中定义 props 参数
+
+```js
+// 设计props参数 适应不同的 title 和 数据
+const props = defineProps ({
+  hotType:{
+    type:Number
+  }
+})
+```
+
+传递不同参数
+
+```html
+<!-- 24小时 -->
+<DetailHot :hot-type="1"/>
+<!-- 周 -->
+<DetailHot :hot-type="2"/>
+```
+
