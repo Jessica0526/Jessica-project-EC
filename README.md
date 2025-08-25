@@ -1258,7 +1258,63 @@ const enterhandler = (i) => {
 }
 ```
 
-```h&#39;t&#39;m
+```html
 <li v-for="(img, i) in imageList" :key="i" @mouseenter="enterhandler(i)" :class="{active: i === activeIndex}">
+```
+
+
+
+### 6.6 图片预览 —— 放大镜
+
+1. 左侧滑块根据鼠标移动
+
+> 获取当前的鼠标在盒子内的相对位置（ useMountInElement，控制滑块跟随鼠标移动
+
+2. 右侧大图放大效果实现
+3. 鼠标移入控制滑块和大图显示隐藏 
+
+```js
+watch([elementX, elementY],() => {
+  // 如果鼠标没有移入盒子里面，就不执行后面的逻辑
+  if(isOutside.value) return
+  // 有效范围内移动（减去小滑块宽度的一半）
+  // 横向
+  if (elementX.value > 100 && elementX.value < 300 ) {
+    left.value = elementX.value - 100
+  }
+  // 纵向
+  if (elementY.value > 100 && elementY.value < 300 ) {
+    top.value = elementY.value - 100
+  }
+
+  // 处理边界
+  if(elementX.value > 300) {
+    left.value = 200
+  }
+  if(elementX.value < 100) {
+    left.value = 0
+  }
+  if(elementY.value > 300) {
+    top.value = 200
+  }
+  if(elementY.value < 100) {
+    top.value = 0
+  }
+```
+
+4. 放大镜效果 —— 大图显示
+
+> 为实现放大效果，大图宽度时小图的2倍
+>
+> 思路：大图的移动方向和滑块移动放心相反，且数据为2倍
+
+
+
+在 watch 里面继续写逻辑
+
+```js
+  // 控制大图的显示
+  positionX.value = -left.value * 2
+  positionY.value = -top.value * 2
 ```
 
