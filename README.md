@@ -1,3 +1,5 @@
+
+
 vue3-project-EC项目
 
 ## 1. 项目起步
@@ -1217,12 +1219,46 @@ const props = defineProps ({
 })
 ```
 
-传递不同参数
+在 index.vue 中传递不同参数
 
 ```html
 <!-- 24小时 -->
 <DetailHot :hot-type="1"/>
 <!-- 周 -->
 <DetailHot :hot-type="2"/>
+```
+
+2. 适配不同 title
+
+在  DetailHot.vue 中定义 映射对象
+
+```js
+// 适配title 1-24h 2-周热榜
+const TYPEMAP = {
+  1: '24小时热榜',
+  2: '周热榜'
+}
+const title = computed(() => TYPEMAP[props.hotType])
+```
+
+
+
+### 6.5 图片预览 —— 小图切换大图显示
+
+维护一个 **数组图片** 列表，鼠标划入小图记录当前小图下标值，通过下标值在数组中取对应图片，显示到大图位置 
+
+1. 在 component / imageView.vue 中编写静态模板
+2. 绑定事件
+
+```js
+// 小图切换大图显示
+const activeIndex = ref(0)
+const enterhandler = (i) => {
+  activeIndex.value = i
+}
+```
+
+```h&#39;t&#39;m
+<li v-for="(img, i) in imageList" :key="i" @mouseenter="enterhandler(i)" :class="{active: i === activeIndex}">
 ```
 
