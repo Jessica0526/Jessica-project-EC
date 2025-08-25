@@ -1318,3 +1318,12 @@ watch([elementX, elementY],() => {
   positionY.value = -top.value * 2
 ```
 
+
+
+
+
+### 6.7 SKU组件
+
+SKU 是 **库存组件**
+
+SKU 组件的作用： 产出当前用户选择的商品规格，为加入购物车操作提供数据信息
