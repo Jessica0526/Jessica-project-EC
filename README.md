@@ -1327,3 +1327,35 @@ watch([elementX, elementY],() => {
 SKU 是 **库存组件**
 
 SKU 组件的作用： 产出当前用户选择的商品规格，为加入购物车操作提供数据信息
+
+#### 6.7.1 注册为全局组件
+
+>  components 目录下可能还有很多其他通用型组件，有可能在多个业务模块中共享，所有统一进行全局组件注册比较好
+
+
+
+1. 在 components 里面定义插件
+
+```js
+// 把 components 所有组件都进行全局化注册（插件）
+import ImageView from "./imageView.vue"
+import ImageView from "./imageView.vue"
+import Sku from './XtxSku/index.vue'
+export const componentPlugin = {
+  install(app) {
+    // app.component ('组件名字','组件配置对象')
+    app.component('ImageView', ImageView)
+    app.component('Sku', Sku)
+  }
+}
+```
+
+2. 在 main.js 里面注册插件
+
+```js
+// 引入全局组件
+import { componentPlugin } from '@/components'
+
+app.use(componentPlugin)
+```
+
