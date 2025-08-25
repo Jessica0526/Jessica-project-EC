@@ -1156,3 +1156,24 @@ onMounted(() => getGoods())
 ```
 
 3. 渲染模板
+
+### 6.3 存在问题：首次渲染时时空对象，报错：找不到对应属性
+
+1. 可选链
+
+   加入 ?.
+
+```html
+<li v-for="item in goods?.details?.properties" :key="item.value">
+```
+
+
+
+1. v-if 控制渲染
+
+   在父组件中添加 v-if，当 v-if 后面的属性有数据了，才进行渲染
+
+```html
+ <div class="container" v-if="goods.details">
+```
+
