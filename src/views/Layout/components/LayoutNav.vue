@@ -8,7 +8,7 @@
     <div class="container">
       <ul>
         <!-- 条件渲染，控制内容的显示/隐藏 ,实际项目中通常会绑定变量，如 v-if="isLoggedIn"-->
-        <template v-if="true">
+        <template v-if="false">
           <li>
             <a href="javascript:;">
               <i class="iconfont icon-user">
@@ -27,7 +27,7 @@
         </template>
         <!-- 与前面的v-if对应，显示未登录状态下的菜单 -->
         <template v-else>
-          <li><a href="javascript:;">请先登录</a></li>
+          <li><a href="javascript:;" @click="$router.push('/login')">请先登录</a></li>
           <li><a href="javascript:;">帮助中心</a></li>
           <li><a href="javascript:;">关于我们</a></li>
         </template>
