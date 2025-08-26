@@ -1359,3 +1359,72 @@ import { componentPlugin } from '@/components'
 app.use(componentPlugin)
 ```
 
+
+
+## 7. 登录页
+
+### 7.1 整体配置和路由配置
+
+在 views / login / component / index.js 搭建静态结构
+
+
+
+### 7.2 表单校验实现
+
+ElementPlus 内置了表单校验功能，只需要按照组件要求配置参数
+
+> 用户名： 不能为空，字段名为 account
+>
+> 密码：不能为空且为6-14字符，字段名为 password
+>
+> 同意协议：必选，字段名为 agree
+
+1. el - form：绑定表单对象和对象规则
+
+```js
+//表单校验 （账户名+密码）
+import { ref } from 'vue';
+//1. 准备表单对象
+const form = ref({
+  account:'',
+  password:''
+})
+```
+
+用 :model 绑定对象，:rules 绑定规则
+
+```html
+<el-form :model="form" :rules="rules" label-position="right" label-width="60px"
+```
+
+
+
+2. el - form - item：绑定使用的规则字段
+
+```js
+//2. 准备规则对象
+const rules = {
+  account:[
+    {required:true, message:'用户名不能为空', trigger:'blur'}
+  ],
+  password:[
+    {required:true, message:'密码不能为空', trigger:'blur'},
+    {min:6, max:14, message:'密码要在6-14之间', trigger:'blur'},
+  ]
+}
+```
+
+```html
+<el-form-item  prop="account" label="账户">
+<el-form-item prop="password" label="密码">
+```
+
+
+
+3. el - input：双向绑定表单数据
+
+```html
+<el-input v-model="form.account" />
+<el-input v-model="form.password" />
+```
+
