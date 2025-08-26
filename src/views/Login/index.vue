@@ -1,6 +1,11 @@
 <script setup>
 //表单校验 （账户名+密码）
 import { ref } from 'vue';
+import { loginAPI } from '@/apis/user';
+import { ElMessage } from 'element-plus';
+import 'element-plus/theme-chalk/el-message.css'
+
+import { useRouter } from 'vue-router';
 //1. 准备表单对象
 const form = ref({
   account:'',
@@ -33,12 +38,21 @@ const rules = {
 
 // 获取form实例做统一校验
 const formRef = ref(null)
+const router = useRouter()
 const doLogin = ()=>{
+  const {account,password} = form.value
   // 调用实例方法
-  formRef.value.validate((valid)=>{
+  formRef.value.validate(async(valid)=>{
     // valid: 所有表单都通过校验，才为true
     if(valid) {
       //TODO LOGIN
+      const res = await loginAPI({account, password})
+      // 提示用户
+      console.log(res);
+
+      ElMessage({type:'success',message:'登录成功'})
+      // 跳转首页
+      router.replace({path:'/'})
     }
   })
 }
