@@ -1590,3 +1590,51 @@ app.use(pinia)
   }
 ```
 
+
+
+### 7.6 登录和非登录状态下模板适配
+
+在 layout / LayoutNav.vue中
+
+```js
+import { useUserStore} from '@/stores/user';
+const userStore = useUserStore()
+```
+
+用 v - if 控制条件
+
+```html
+<template v-if="userStore.userInfo.token">
+```
+
+
+
+### 7.7 请求拦截器携带 Token
+
+```js
+// 添加请求拦截器
+httpInstance.interceptors.request.use(config => {
+  // 从pinia获取 token 数据
+  const useStore = useUserStore()
+  // 按照后端的要求拼接 token 数据
+  const token = useStore.userInfo.token
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config;
+}, e => Promise.reject(e));
+```
+
+
+
+### 7.8 退出登录
+
+在 stores / user.js 里面 ，添加 action
+
+```js
+ // 退出时候，清除用户信息
+  const clearUserInfo = () => {
+    userInfo.value = {}
+  }
+```
+
