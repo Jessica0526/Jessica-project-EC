@@ -1,5 +1,6 @@
 <script setup>
-
+import { useUserStore} from '@/stores/user';
+const userStore = useUserStore()
 </script>
 
 <template>
@@ -8,11 +9,11 @@
     <div class="container">
       <ul>
         <!-- 条件渲染，控制内容的显示/隐藏 ,实际项目中通常会绑定变量，如 v-if="isLoggedIn"-->
-        <template v-if="false">
+        <template v-if="userStore.userInfo.token">
           <li>
             <a href="javascript:;">
               <i class="iconfont icon-user">
-              </i>周杰伦
+              </i>{{userStore.userInfo.account}}
             </a>
           </li>
           <li>

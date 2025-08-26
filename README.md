@@ -1371,6 +1371,8 @@ app.use(componentPlugin)
 
 ### 7.2 表单校验实现
 
+#### 7.2.1 用户名-密码校验规则
+
 ElementPlus 内置了表单校验功能，只需要按照组件要求配置参数
 
 > 用户名： 不能为空，字段名为 account
@@ -1426,5 +1428,165 @@ const rules = {
 ```html
 <el-input v-model="form.account" />
 <el-input v-model="form.password" />
+```
+
+
+
+#### 7.2.2 自定义校验规则
+
+```js
+agree:[
+    {
+      validator:(rule, value, callback) => {
+        // 自定义校验逻辑
+        if (value) {
+          callback()
+        }
+        else {
+          callback(new Error('请勾选协议'))
+        }
+      }
+    }
+  ]
+```
+
+
+
+#### 7.2.3 表单整体校验
+
+```js
+// 获取form实例做统一校验
+const formRef = ref(null)
+const doLogin = ()=>{
+  // 调用实例方法
+  formRef.value.validate((valid)=>{
+    // valid: 所有表单都通过校验，才为true
+    if(valid) {
+      //TODO LOGIN
+    }
+  })
+}
+```
+
+
+
+
+
+### 7.3 接口封装和调用
+
+封装接口：
+
+```js
+import request from '@/utils/http'
+
+export const loginAPI = ({ account, password }) => {
+  return request({
+    url: '/login',
+    method: 'POST',
+    data: {
+      account,
+      password
+    }
+  })
+}
+
+```
+
+
+
+```js
+// 获取form实例做统一校验
+const formRef = ref(null)
+const router = useRouter()
+const doLogin = ()=>{
+  const {account,password} = form.value
+  // 调用实例方法
+  formRef.value.validate(async(valid)=>{
+    // valid: 所有表单都通过校验，才为true
+    if(valid) {
+      //TODO LOGIN
+      const res = await loginAPI({account, password})
+      // 提示用户
+      console.log(res);
+
+      ElMessage({type:'success',message:'登录成功'})
+      // 跳转首页
+      router.replace({path:'/'})
+    }
+  })
+}
+```
+
+
+
+### 7.4 pinia 管理用户数据
+
+在 store / user.js 里面管理用户数据 definstore
+
+```js
+import { defineStore } from "pinia";
+import { ref } from "vue";
+import { loginAPI } from "@/apis/user";
+export const useUserStore = defineStore('user', () => {
+  // 定义用户数据 state
+  const userInfo = ref({})
+  // 定义获取接口数据的 action 函数
+  const getUserInfo = async ({ account, password }) => {
+    const res = await loginAPI({ account, password })
+    userInfo.value = res.result
+  }
+  // return 对象
+  return {
+    userInfo,
+    getUserInfo
+  }
+})
+```
+
+然后调用 usestore
+
+```js
+import { useUserStore } from '@/stores/user';
+
+const userStore = useUserStore()
+
+//TODO LOGIN
+      await userStore.getUserInfo({account,password})
+```
+
+
+
+### 7.5 pinia用户数据持久化
+
+在设置 state 的时候 ，会自动把数据同步给 localstorage，在获取 state 数据的时候， 会优先从 localstorage 里面取
+
+#### 7.5.1 配置与使用插件
+
+下载插件
+
+```shell
+npm i pinia-plugin-persistedstate
+```
+
+将插件添加到pinia实例上（在 main.js
+
+```js
+import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
+const pinia = createPinia()
+// 注册持久化插件
+pinia.use(piniaPluginPersistedstate)
+app.use(pinia)
+```
+
+在创建store 时候，把persistent 设为 true
+
+```js
+  // return 对象
+  return {
+    userInfo,
+    getUserInfo
+  }, {
+    persist: true
+  }
 ```
 

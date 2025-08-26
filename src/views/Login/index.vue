@@ -8,6 +8,7 @@ import { useRouter } from 'vue-router';
 import { useUserStore } from '@/stores/user';
 
 const userStore = useUserStore()
+
 //1. 准备表单对象
 const form = ref({
   account:'',
