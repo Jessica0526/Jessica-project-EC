@@ -1638,3 +1638,20 @@ httpInstance.interceptors.request.use(config => {
   }
 ```
 
+在 LayoutNav.vue 里面实现逻辑
+
+```js
+<script setup>
+import { useUserStore} from '@/stores/user';
+import { useRouter } from 'vue-router';
+const userStore = useUserStore()
+const router = useRouter()
+const confirm = ()=>{
+  //1. 清除用户信息
+  userStore.clearUserInfo()
+  //2.跳转登录页
+  router.push('/login')
+}
+</script>
+```
+
