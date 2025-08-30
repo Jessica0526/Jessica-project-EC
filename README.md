@@ -1715,3 +1715,20 @@ export const useCartStore = defineStore('cart', () => {
 ### 8.2 购物车列表渲染
 
 在 views / Layout / componnent / HeaderCart.vue 中放入列表静态模板，引用 cartStore 进行数据渲染
+
+
+
+### 8.3 购物车删除功能
+
+在 cartStore 里面编写删除功能
+
+```js
+// 删除购物车
+  const delCart = (skuId) => {
+    //1. 找到要删除项的下标值 - splice
+    //2. 使用数组的过滤方法 - fliter
+    const idx = cartList.value.findIndex((item) => skuId === item.skuId)
+    cartList.value.splice(idx, 1)
+  }
+```
+
