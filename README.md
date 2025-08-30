@@ -1655,3 +1655,32 @@ const confirm = ()=>{
 </script>
 ```
 
+
+
+### 7.9 401拦截处理
+
+在 axios 里添加401处理逻辑
+
+```js
+    // 401token失效处理
+    //1. 清除本地用户数据
+    if (e.response.status === 401) {
+      userStore.clearUserInfo()
+      //2. 跳转到登录页
+      router.push('/login')
+    }
+```
+
+
+
+## 8. 购物车
+
+### 8.1 本地购物车加入购物车
+
+1. 封装 cartStore
+2. 调用 action （传递商品参数）
+
+在 stores / cartstore 封装
+
+
+
