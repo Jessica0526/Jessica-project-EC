@@ -1749,3 +1749,52 @@ export const useCartStore = defineStore('cart', () => {
     = computed(() => cartList.value.reduce((a, c) => a + c.count * c.price, 0))
 ```
 
+
+
+### 8.5 购物车基础数据渲染
+
+1. 在 CartList / index.vue 中 实现基础模板
+
+2. 在 route / index.js 里面添加路由 路径
+
+3. 在头部购物车中，添加点击前往对应页面
+
+   ```js
+   @click="$router.push('/cartlist')"
+   ```
+
+
+
+### 8.6  列表购物车单选功能
+
+始终把 **单选框的状态 **和 **Pinia 中 store** 的状态保持同步
+
+: model - value 使用 store 渲染 单选框
+
+@change 单选框切换时，修改 store里对应的状态
+
+
+
+> @change="(selected)=>singleCheck(i,selected)" 在原有参数的基础上，再传一个参数
+
+```js
+// 单选回调
+const singleCheck = (i,selected)=> {
+  cartStore.singleCheck(i.skuId,selected)
+}
+
+<!-- 单选框 -->
+<el-checkbox :model-value="i.selected" @change="(selected)=>singleCheck(i,selected)"/>
+```
+
+在 pinia 的 cartStore 中实现
+
+```js
+  // 单选功能
+  const singleCheck = (skuId, selected) => {
+    // 通过skuid找到要修改的哪一项，然后修改 selected
+    const item = cartList.value.find((item) => item.skuId === skuId)
+    item.selected = selected
+  }
+```
+
