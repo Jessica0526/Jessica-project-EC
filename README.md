@@ -1732,3 +1732,20 @@ export const useCartStore = defineStore('cart', () => {
   }
 ```
 
+
+
+### 8.4 头部购物车统计计算
+
+用 **计算属性** 去实现
+
+在 cartStore 里面实现
+
+```js
+// 计算属性
+  //1. 总数量
+  const allCount = computed(() => cartList.value.reduce((a, c) => a + c.count, 0))
+  //2.总价
+  const allPrice
+    = computed(() => cartList.value.reduce((a, c) => a + c.count * c.price, 0))
+```
+
