@@ -2101,3 +2101,44 @@ const createOrder = async()=>{
 
 
 ### 9.4 渲染基础数据
+
+1. 封装接口
+2. 调用接口
+
+```js
+import { useRoute } from 'vue-router';
+const route = useRoute()
+const payInfo = ref({})
+
+// 获取订单数据
+const getPayInfo = async()=>{
+  const res = await getOrderAPI(route.query.id)
+  payInfo.value = res.result
+}
+onMounted(() => getPayInfo())
+```
+
+
+
+### 9.5 实现支付功能
+
+1. 支付宝实现
+
+> 跳转支付地址（后端决定）订单id+回跳地址 url
+>
+> 跳转到回跳地址url（订单id + 支付状态）
+
+```js
+// 跳转支付
+// 携带订单id以及回调地址跳转到支付地址（get）
+// 支付地址
+const baseURL = 'http://pcapi-xiaotuxian-front-devtest.itheima.net/'
+const backURL = 'http://127.0.0.1:5173/paycallback'
+const redirectUrl = encodeURIComponent(backURL)
+const payUrl = `${baseURL}pay/aliPay?orderId=${route.query.id}&redirect=${redirectUrl}`
+```
+
+```html
+<a class="btn alipay" :href="payUrl"></a>
+```
+
