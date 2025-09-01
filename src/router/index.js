@@ -55,7 +55,7 @@ const router = createRouter({
       component: Checkout
     },
     {
-      path: 'paycallback',
+      path: '/paycallback',
       component: PayBack
     }
   ],

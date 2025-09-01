@@ -1935,7 +1935,7 @@ export const mergeCartAPI = (data) => {
 
 
 
-## 9. 结算
+## 9. 结算 & 支付
 
 ### 9.1 整体配置和路由配置
 
@@ -2151,3 +2151,63 @@ const payUrl = `${baseURL}pay/aliPay?orderId=${route.query.id}&redirect=${redire
 > 配置路由
 >
 > 准备接口，渲染数据
+
+
+
+### 9.7 封装倒计时
+
+> formatTime 为显示的倒计时时间
+
+1. 编写函数框架，确定 参数和返回值
+
+在 composable / useCountDown.js 里面封装倒计时函数
+
+2. 编写核心倒计时逻辑
+
+```js
+// 封装倒计时
+import { ref } from "vue"
+
+export const useCountDown = () => {
+  // 响应式数据
+  const formatTime = ref(0)
+  //开启倒计时函数
+  const start = (currentTime) => {
+    // 开始倒计时的逻辑
+    formatTime.value = currentTime
+    setInterval(() => {
+      formatTime.value--
+    }, 1000)
+  }
+  return {
+    formatTime,
+    start
+  }
+}
+```
+
+在 pay / index.vue中使用
+
+```js
+import { useCountDown } from '@/composables/useCountDown';
+const {formatTime,start} = useCountDown()
+start(res.result.countdown)
+```
+
+
+
+3. 实现格式化
+
+安装格式化插件
+
+```shell
+npm i dayjs  
+```
+
+添加格式化
+
+```js
+// 格式化实现为xx分 xx秒
+  const formatTime = computed(() => dayjs.unix(time.value).format('mm分ss秒'))
+```
+
