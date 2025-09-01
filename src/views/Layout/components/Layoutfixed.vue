@@ -2,7 +2,7 @@
 import { useScroll } from '@vueuse/core'
 
 // 使用pinia里面的数据
-import { useCategoryStore } from '@/stores/category';
+import { useCategoryStore } from '@/stores/categoryStore';
 const categoryStore = useCategoryStore()
 const {y} = useScroll(window)
 </script>
