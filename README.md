@@ -2142,3 +2142,12 @@ const payUrl = `${baseURL}pay/aliPay?orderId=${route.query.id}&redirect=${redire
 <a class="btn alipay" :href="payUrl"></a>
 ```
 
+
+
+### 9.6 支付结果展示
+
+> 准备静态模板
+>
+> 配置路由
+>
+> 准备接口，渲染数据
