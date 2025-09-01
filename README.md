@@ -2056,3 +2056,48 @@ const confirm  =()=> {
 }
 ```
 
+
+
+### 9.3 生成订单功能实现
+
+> 1. 调用接口生成订单id，并且携带id跳转到支付页
+> 2. 调用更新购物车列表接口，更新购物车状态
+
+
+
+1. 在 view / Pay / index.vue 里面准备静态模板
+2. 在 router / index.js 里面配置路由
+3. 在 apis 里面创建订单接口
+4. 调用接口
+
+```js
+// 创建订单
+const createOrder = async()=>{
+  const res = await createOrderAPI({
+    deliveryTimeType:1,
+    payType:1,
+    payChannel:1,
+    buyerMessage:'',
+    goods:checkInfo.value.goods.map(item =>{
+      return {
+        skuId:item.skuId,
+        count:item.count
+      }
+    }),
+    addressId:curAddress.value.id
+  })
+  const orderId = res.result.id
+  router.push({
+    path:'pay',
+    query:{
+      id:orderId
+    }
+  })
+  // 更新购物车
+  cartStore.updateNewList()
+}
+```
+
+
+
+### 9.4 渲染基础数据
