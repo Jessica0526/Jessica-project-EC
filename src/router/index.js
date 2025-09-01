@@ -8,6 +8,8 @@ import Category from '@/views/Category/index.vue'
 import SubCategory from '@/views/SubCategory/index.vue'
 import Detail from '@/views/Details/index.vue'
 import CartList from '@/views/CartList/index.vue'
+import Checkout from '@/views/Checkout/index.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   // path和component对应关系的位置
@@ -41,8 +43,13 @@ const router = createRouter({
     {
       path: '/login',
       component: Login
+    },
+    {
+      path: '/checkout',
+      component: Checkout
     }
   ],
+
 
   // 路由滚动行为的定制
   scrollBehavior() {

@@ -1765,6 +1765,7 @@ export const useCartStore = defineStore('cart', () => {
 
 
 
+
 ### 8.6  列表购物车单选功能
 
 始终把 **单选框的状态 **和 **Pinia 中 store** 的状态保持同步
@@ -1796,5 +1797,190 @@ const singleCheck = (i,selected)=> {
     const item = cartList.value.find((item) => item.skuId === skuId)
     item.selected = selected
   }
+```
+
+
+
+### 8.7 列表购物车全选功能
+
+在 cartStore 里面绑定
+
+```js
+// 是否全选
+  const isAll = computed(() => cartList.value.every((item) => item.selected))
+
+  // 全选
+  const allCheck = (selected) => {
+    cartList.value.forEach(item => item.selected = selected);
+  }
+```
+
+```js
+const allCheck =(selected)=>{
+  cartStore.allCheck(selected)
+}
+<el-checkbox :model-value="cartStore.isAll" @change="allCheck"/>
+```
+
+
+
+### 8.8 统计数据实现
+
+比之前做的 多一步：selected 的筛选
+
+在 cartStore 里实现
+
+```js
+//3.已选择数量
+  const selectedCount = computed(() => cartList.value.filter(item => item.selected).reduce((a, c) => a + c.count, 0))
+  //4.已选择商品数
+  const selectedPrice = computed(() => cartList.value.filter(item => item.selected).reduce((a, c) => a + c.count * c.price, 0))
+```
+
+
+
+### 8.9 接口购物车 —— 加入购物车
+
+判断是否登录（isLogin.value），如果登录：
+
+1.  调用加入购物车接口
+2.  调用获取购物车列表接口
+3.  用接口购物车列表覆盖本地购物车列表
+
+```js
+export const useCartStore = defineStore('cart', () => {
+  const userStore = useUserStore()
+  const isLogin = computed(() => userStore.userInfo.token)
+  // 1. 定义state - cartList
+  const cartList = ref([])
+  // 2. 定义action - addCart
+  const addCart = async (goods) => {
+    const { skuId, count } = goods
+    if (isLogin.value) {
+      // 登录逻辑: 加入购物车列表，获取最新的购物车列表，覆盖购物车
+      await insertCartAPI({ skuId, count })
+      const res = await findNewCartListAPI()
+      cartList.value = res.result
+
+    } else {
+      // 本地购物车
+      // 添加购物车操作
+      // 已添加过 - count + 1
+      // 没有添加过 - 直接push
+      // 思路：通过匹配传递过来的商品对象中的skuId能不能在cartList中找到，找到了就是添加过
+      const item = cartList.value.find((item) => goods.skuId === item.skuId)
+      if (item) {
+        // 找到了
+        item.count++
+      } else {
+        // 没找到
+        cartList.value.push(goods)
+      }
+    }
+  }
+```
+
+
+
+### 8.10 接口购物车 —— 删除购物车
+
+如 添加购物车的逻辑
+
+
+
+### 8.11 退出登录 —— 清空购物车列表
+
+在 cartStore 里面添加
+
+```js
+  // 清除购物车
+  const clearCart = () => {
+    cartList.value = []
+  }
+```
+
+
+
+### 8.12 合并购物车到本地服务器
+
+为了使 非登录状态下的操作有效
+
+在 cart.js 里面 封装接口
+
+```js
+// 合并购物车
+export const mergeCartAPI = (data) => {
+  return request({
+    url: '/member/cart/merge',
+    method: 'POST',
+    data
+  })
+}
+```
+
+在 userStore.js 里面 在获取定义数据的 action 函数，添加如下
+
+```js
+    // 合并购物车,map: 根据现有数据经过映射获得全新数组
+    await mergeCartAPI(cartStore.cartList.map(item => {
+      return {
+        skuId: item.skuId,
+        selected: item.selected,
+        count: item.count
+      }
+    }))
+    // 获取最新购物车列表
+    cartStore.updateNewList()
+```
+
+
+
+## 9. 结算
+
+### 9.1 整体配置和路由配置
+
+1. 准备路由组件
+2. 配置路由关系
+
+```js
+{
+    path: 'checkout',
+    component: Checkout
+}
+```
+
+3. 配置路由跳转
+
+```js
+<el-button size="large" type="primary" @click="$router.push('/checkout')">下单结算</el-button>
+```
+
+4. 基础数据渲染
+
+准备接口（api / checkout.js ）：
+
+```js
+export const getCheckoutInfoAPI = () => {
+  return request({
+    url:'/member/order/pre'
+  })
+}
+```
+
+调用接口
+
+```js
+import { getCheckInfoAPI } from '@/apis/checkout';
+const checkInfo = ref({})  // 订单对象
+const curAddress = ref({})  // 地址对象
+const getCheckInfo = async()=>{
+  const res = await getCheckInfoAPI()
+  checkInfo.value = res.result
+  // 适配默认地址
+  //从地址列表中筛选出来 isDefault === 0 那一项
+  const item = checkInfo.value.userAddresses.find(item => item.isDefault === 0)
+  curAddress.value = item
+}
+onMounted(()=>getCheckInfo())
 ```
 
