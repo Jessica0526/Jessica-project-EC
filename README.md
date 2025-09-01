@@ -1984,3 +1984,75 @@ const getCheckInfo = async()=>{
 onMounted(()=>getCheckInfo())
 ```
 
+
+
+### 9.2 地址切换
+
+> 记录激活项
+>
+> 动态类型控制 :class，判断条件是 激活地址对象的id === 当前项的id
+
+1. 准备弹框组件
+
+```html
+  <el-dialog title="切换收货地址" width="30%" center>
+  <div class="addressWrapper">
+    <div class="text item" v-for="item in checkInfo.userAddresses"  :key="item.id">
+      <ul>
+      <li><span>收<i />货<i />人：</span>{{ item.receiver }} </li>
+      <li><span>联系方式：</span>{{ item.contact }}</li>
+      <li><span>收货地址：</span>{{ item.fullLocation + item.address }}</li>
+      </ul>
+    </div>
+  </div>
+  <template #footer>
+    <span class="dialog-footer">
+      <el-button>取消</el-button>
+      <el-button type="primary">确定</el-button>
+    </span>
+  </template>
+</el-dialog>
+```
+
+2. 组件 v-model 绑定
+
+```html
+<el-dialog v-model="showDialog" title="切换收货地址" width="30%" center>
+```
+
+3. 点击按钮控制响应式数据
+
+```js
+// 控制弹框打开
+const showDialog = ref(false)
+
+<el-button size="large" @click="showDialog = true">切换地址</el-button>
+```
+
+4. 地址激活交互实现
+
+> 点击时，记录当前激活对象 activeAddress
+>
+> ```js
+> // 切换地址
+> const activeAddress = ref({})
+> const switchAddress = (item)=>{
+>   activeAddress.value = item
+> }
+> ```
+>
+> 通过动态类名 : class 控制激活样式类型 active是否存在，判断条件为：激活地址对象的 id === 当前项id
+>
+> ```html
+> :class="{active:activeAddress.id === item.id}"
+> ```
+
+5. 确定地址切换
+
+```js
+const confirm  =()=> {
+  curAddress.value = activeAddress.value
+  showDialog.value = false
+}
+```
+
