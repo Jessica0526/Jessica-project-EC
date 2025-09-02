@@ -2179,6 +2179,10 @@ export const useCountDown = () => {
       formatTime.value--
     }, 1000)
   }
+  // 组件销毁时 清除定时器
+  onMounted(() => {
+    timer && clearInterval(timer)
+  })
   return {
     formatTime,
     start
@@ -2210,4 +2214,23 @@ npm i dayjs
 // 格式化实现为xx分 xx秒
   const formatTime = computed(() => dayjs.unix(time.value).format('mm分ss秒'))
 ```
+
+
+
+## 10. 个人中心
+
+### 10.1 整体配置和路由配置
+
+个人中心包含 二级路由和三级路由
+
+1. 先在 views / member / index.vue 中准备二级静态模板
+2. 在 router / index.js 里面配置 二级路由
+3.  添加其他静态模板和三级路由配置
+
+
+
+### 10.2 个人中心渲染
+
+1. 封装接口
+2. 引用 api
 
